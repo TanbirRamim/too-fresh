@@ -68,6 +68,6 @@ jobs:
           ignore: "*"
       - name: check the strict run failed
         run: |
-          outcome="${{ steps.strict_local.outcome }}${{ steps.strict_tag.outcome }}"
+          outcome="${{ matrix.ref == 'local' && steps.strict_local.outcome || steps.strict_tag.outcome }}"
           echo "strict run: $outcome"
           test "$outcome" = failure
