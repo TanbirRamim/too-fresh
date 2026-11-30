@@ -22,3 +22,52 @@ jobs:
       - name: smoke test against the real registries
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: too-fresh tests/fixtures/uv.lock tests/fixtures/Cargo.lock --days 1
+
+  action:
+    # runs the published action the way the README shows it
+    strategy:
+      matrix:
+        ref: [local, v0.1.0]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: passes on old pins (local)
+        if: matrix.ref == 'local'
+        uses: ./
+        with:
+          paths: tests/fixtures/uv.lock tests/fixtures/Cargo.lock
+          days: 1
+      - name: passes on old pins (v0.1.0)
+        if: matrix.ref == 'v0.1.0'
+        uses: TanbirRamim/too-fresh@v0.1.0
+        with:
+          paths: tests/fixtures/uv.lock tests/fixtures/Cargo.lock
+          days: 1
+      - name: fails when the age limit is huge (local)
+        id: strict_local
+        if: matrix.ref == 'local'
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: tests/fixtures/uv.lock
+          days: 100000
+      - name: fails when the age limit is huge (v0.1.0)
+        id: strict_tag
+        if: matrix.ref == 'v0.1.0'
+        continue-on-error: true
+        uses: TanbirRamim/too-fresh@v0.1.0
+        with:
+          paths: tests/fixtures/uv.lock
+          days: 100000
+      - name: ignore "*" lets it pass
+        if: matrix.ref == 'local'
+        uses: ./
+        with:
+          paths: tests/fixtures/uv.lock
+          days: 100000
+          ignore: "*"
+      - name: check the strict run failed
+        run: |
+          outcome="${{ steps.strict_local.outcome }}${{ steps.strict_tag.outcome }}"
+          echo "strict run: $outcome"
+          test "$outcome" = failure
