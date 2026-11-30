@@ -1,6 +1,6 @@
 # too-fresh
 
-[![ci](https://github.com/TanbirRamim/too-fresh/actions/workflows/ci.yml/badge.svg)](https://github.com/TanbirRamim/too-fresh/actions/workflows/ci.yml) [![PyPI](https://img.shields.io/pypi/v/too-fresh)](https://pypi.org/project/too-fresh/) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![ci](https://github.com/TanbirRamim/too-fresh/actions/workflows/ci.yml/badge.svg)](https://github.com/TanbirRamim/too-fresh/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Find the dependencies in your lockfiles that were published too recently to trust.
 
@@ -10,9 +10,22 @@ Most of this year's supply chain attacks (axios, @bitwarden/cli, LiteLLM and fri
 
 The setting only protects machines where someone actually set it, on a package manager new enough to support it. The lockfile is what ships. too-fresh reads the lockfile, asks the registry when each exact version was published, and fails if anything is younger than 7 days. It works the same for JS, Python, Rust and Go, so you can drop one line into CI and stop thinking about it.
 
-```sh
-uvx too-fresh            # or: pipx run too-fresh
+In GitHub Actions:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: TanbirRamim/too-fresh@v0.1.0
 ```
+
+Or locally (Python 3.11+), straight from GitHub:
+
+```sh
+uvx --from git+https://github.com/TanbirRamim/too-fresh too-fresh
+# or
+pipx run --spec git+https://github.com/TanbirRamim/too-fresh too-fresh
+```
+
+Not on PyPI yet; that's coming, and then plain `uvx too-fresh` will work.
 
 ```
 Scanned 2 lockfiles, 9 packages (0 ignored). Minimum age: 7 days.
@@ -83,7 +96,7 @@ GitHub Actions:
 Anywhere else with Python 3.11+:
 
 ```sh
-pipx run too-fresh --days 7
+pipx run --spec git+https://github.com/TanbirRamim/too-fresh too-fresh --days 7
 ```
 
 On pull requests you probably only care about what the PR changes:
