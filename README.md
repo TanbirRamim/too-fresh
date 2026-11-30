@@ -105,7 +105,7 @@ On pull requests you probably only care about what the PR changes:
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: TanbirRamim/too-fresh@main
+- uses: TanbirRamim/too-fresh@v0.1.0
   with:
     changed-only: true
 ```
