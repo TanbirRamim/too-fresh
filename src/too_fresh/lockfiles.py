@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 @dataclass(frozen=True)
 class Dep:
-    ecosystem: str  # npm, pypi, crates, go, packagist, rubygems, pub, nuget
+    ecosystem: str  # npm, pypi, crates, go, packagist, rubygems, pub, nuget, hex
     name: str
     version: str
     source: str  # lockfile path it came from
@@ -307,6 +307,22 @@ def parse_packages_lock_json(path: Path) -> list[Dep]:
     return out
 
 
+def parse_mix_lock(path: Path) -> list[Dep]:
+    # One entry per line. Hex 0.20+ writes {:hex, :name, "1.0.0", "inner", [:mix], [deps], "hexpm", "outer"};
+    # older lockfiles stop after the repo, or after the deps list (repo then means hexpm).
+    out: list[Dep] = []
+    pat = re.compile(r'^\s*"[^"]+":\s*\{:hex,\s*:([A-Za-z0-9_]+),\s*"([^"]+)",(.*)\},?\s*$')
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = pat.match(line)
+        if not m:
+            continue
+        tail = m.group(3)
+        after_deps = re.findall(r'"([^"]*)"', tail[tail.rfind("]") + 1 :])
+        if (after_deps[0] if after_deps else "hexpm") == "hexpm":
+            out.append(Dep("hex", m.group(1), m.group(2), str(path)))
+    return out
+
+
 PARSERS = {
     "package-lock.json": parse_package_lock,
     "npm-shrinkwrap.json": parse_package_lock,
@@ -323,6 +339,7 @@ PARSERS = {
     "gems.locked": parse_gemfile_lock,
     "pubspec.lock": parse_pubspec_lock,
     "packages.lock.json": parse_packages_lock_json,
+    "mix.lock": parse_mix_lock,
 }
 
 

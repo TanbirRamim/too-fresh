@@ -99,6 +99,23 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(names(lf.parse_packages_lock_json(FX / "packages.lock.json")), [
             ("nuget", "Newtonsoft.Json", "13.0.3"), ("nuget", "Serilog", "4.0.1")])
 
+    def test_mix_lock(self):
+        self.assertEqual(names(lf.parse_mix_lock(FX / "mix.lock")), [
+            ("hex", "jason", "1.4.4"), ("hex", "plug", "1.16.1")])
+
+    def test_mix_lock_older_formats(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "mix.lock"
+            p.write_text(
+                '%{\n'
+                '  "cowboy": {:hex, :cowboy, "2.6.3", "99aa50e94e685557cad82e704457336a453d4abcb77839ad22dbe71f311fcc06", [:rebar3], [], "hexpm"},\n'
+                '  "poison": {:hex, :poison, "3.1.0", "d9eb636610e096f86f25d9a46f35a9facac35609a7591b3be3326e99a0484665", [:mix], []},\n'
+                '  "secret": {:hex, :secret, "1.0.0", "00", [:mix], [], "hexpm:acme", "11"},\n'
+                '}\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(names(lf.parse_mix_lock(p)), [("hex", "cowboy", "2.6.3"), ("hex", "poison", "3.1.0")])
+
     def test_pubspec_lock(self):
         self.assertEqual(names(lf.parse_pubspec_lock(FX / "pubspec.lock")), [
             ("pub", "collection", "1.18.0"), ("pub", "http", "1.2.2")])
@@ -175,6 +192,7 @@ class RegistryTests(unittest.TestCase):
             "https://api.nuget.org/v3/registration5-gz-semver2/microsoft.extensions.logging/8.0.0-preview.1.23110.8.json": {
                 "published": "2023-02-21T14:29:00.000+00:00"},
             "https://api.nuget.org/v3/registration5-gz-semver2/some.pkg/2.1.0.json": {"published": "2024-05-01T00:00:00+00:00"},
+            "https://hex.pm/api/packages/jason/releases/1.4.4": {"inserted_at": "2024-07-26T17:51:45.963093Z"},
         })
         r = Registry(fetch)
         self.assertEqual(r.published("npm", "@scope/pkg", "2.0.0"), datetime(2026, 11, 17, 1, tzinfo=timezone.utc))
@@ -187,6 +205,7 @@ class RegistryTests(unittest.TestCase):
         # SemVer 2.0.0 versions are only in the semver2 hive; build metadata isn't part of the URL.
         self.assertEqual(r.published("nuget", "Microsoft.Extensions.Logging", "8.0.0-preview.1.23110.8").year, 2023)
         self.assertEqual(r.published("nuget", "Some.Pkg", "2.1.0+abc123").month, 5)
+        self.assertEqual(r.published("hex", "jason", "1.4.4"), datetime(2024, 7, 26, 17, 51, 45, 963093, tzinfo=timezone.utc))
         self.assertIsNone(r.published("npm", "missing", "1.0.0"))
 
     def test_packagist_minified_metadata(self):

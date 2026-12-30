@@ -21,7 +21,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: smoke test against the real registries
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
-        run: too-fresh tests/fixtures/uv.lock tests/fixtures/Cargo.lock tests/fixtures/pubspec.lock tests/fixtures/packages.lock.json --days 1
+        run: too-fresh tests/fixtures/uv.lock tests/fixtures/Cargo.lock tests/fixtures/pubspec.lock tests/fixtures/packages.lock.json tests/fixtures/mix.lock --days 1
 
   action:
     # runs the published action the way the README shows it

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - .NET / NuGet: check `NuGet` packages in `packages.lock.json` (`Project` references skipped, deduplicated across target frameworks; unlisted 1900 timestamps treated as unknown; SemVer 2 versions looked up too). Thanks @Dhrumil1411 (#10).
+- Elixir / Hex: check `hexpm` packages in `mix.lock` (`:git`, `:path`, and private repos or organizations skipped; older lockfiles without the outer checksum or repo work too). Thanks @Dhrumil1411 (#11).
 - Dart / Flutter: check `pub.dev` packages in `pubspec.lock` (`sdk`, `path`, `git` and private hosted packages are skipped). Thanks @Dhrumil1411 (#9).
 - Pipenv: check PyPI pins in the `default` and `develop` groups of `Pipfile.lock`. Thanks @Golden007-prog (#6).
 - Config file: `.too-fresh.toml` or `[tool.too-fresh]` in `pyproject.toml` (found from the current directory up to the git root) can set `days`, `ignore`, `strict` and `jobs`. Flags override it; `--config FILE` picks one explicitly; unknown keys fail with exit 2.

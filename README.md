@@ -55,6 +55,7 @@ Exit code is 1 when something is too fresh, 0 when it's all fine, 2 when it foun
 | `Gemfile.lock`, `gems.locked` | rubygems.org (only `GEM` sections from rubygems.org; platform gems like `nokogiri 1.16.7-x86_64-linux` looked up per platform) |
 | `pubspec.lock` | pub.dev (only `hosted` packages from `pub.dev` / `pub.dartlang.org`; `sdk`, `path`, `git` skipped) |
 | `packages.lock.json` | nuget.org (`Project` references skipped; the lockfile doesn't say which feed a package came from, so private-feed packages show as not found) |
+| `mix.lock` | Hex (`:git`, `:path`, and non-`hexpm` repos skipped) |
 
 It walks the directory you give it (default `.`) and skips `node_modules`, `.venv`, `target` and other usual suspects. Git, path, workspace and private-index dependencies are skipped, since there's no public publish date to check.
 

@@ -116,3 +116,11 @@ class Registry:
             return None
         dt = parse_time(t)
         return None if dt.year <= 1900 else dt
+
+    def _hex(self, name: str, version: str):
+        doc = self.fetch(
+            f"https://hex.pm/api/packages/{urllib.parse.quote(name)}/releases/{urllib.parse.quote(version)}",
+            {},
+        )
+        t = (doc or {}).get("inserted_at")
+        return parse_time(t) if t else None
